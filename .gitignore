@@ -10,7 +10,7 @@ venv/
 ENV/
 
 # Temporary training checkpoints & optimizer files
-tmp_checkpoints/
+tmp_checkpoints*/
 checkpoint-*/
 runs/
 wandb/

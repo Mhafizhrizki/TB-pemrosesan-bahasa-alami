@@ -1,23 +1,30 @@
 import os
+import sys
 import json
 import random
+from pathlib import Path
+
+try:
+    from src.config import SYSTEM_PROMPT, get_train_file, get_val_file
+except ImportError:
+    from config import SYSTEM_PROMPT, get_train_file, get_val_file
 
 def build_instruction_dataset(output_train=None, output_val=None):
     if output_train is None:
-        output_train = os.path.join("data", "train_dataset.jsonl") if os.path.exists("data") else "train_dataset.jsonl"
+        output_train = get_train_file()
     if output_val is None:
-        output_val = os.path.join("data", "val_dataset.jsonl") if os.path.exists("data") else "val_dataset.jsonl"
+        output_val = get_val_file()
+
+    # Pastikan direktori output ada
+    os.makedirs(os.path.dirname(os.path.abspath(output_train)), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(output_val)), exist_ok=True)
+
     """
     Membangun dataset instruksional komprehensif (ChatML format)
     berdasarkan regulasi resmi Buku Panduan Akademik UIN Ar-Raniry 2023.
     Diperluas dengan variasi pertanyaan (formal, casual, factual, rephrased).
     """
-    
-    system_prompt = (
-        "Anda adalah asisten AI resmi pedoman akademik Universitas Islam Negeri (UIN) Ar-Raniry Banda Aceh. "
-        "Jawablah setiap pertanyaan mahasiswa secara santun, jelas, objektif, dan berlandaskan pada ketentuan buku pedoman akademik institusi. "
-        "Selalu gunakan Bahasa Indonesia yang baik dan benar."
-    )
+    system_prompt = SYSTEM_PROMPT
     
     qa_pairs = [
         # =========================================================================
